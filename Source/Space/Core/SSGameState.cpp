@@ -1,6 +1,7 @@
 // SpaceStationCoop
 
 #include "Core/SSGameState.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"

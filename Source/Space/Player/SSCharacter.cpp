@@ -9,8 +9,11 @@
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
+#include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "CollisionQueryParams.h"
+#include "GameFramework/PlayerController.h"
 
 ASSCharacter::ASSCharacter()
 {
