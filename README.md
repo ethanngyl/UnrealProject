@@ -20,6 +20,9 @@ C++ (simulation & state, server-authoritative, in `Source/Space/`):
 | `Interaction/` | `USSInventoryComponent` | 3-slot replicated inventory |
 | `Systems/` | `USSStationSystemComponent` | Generic degrading-machine component (health, break, repair) |
 | `Systems/` | `ASSGenerator` | Feeds the shared power pool; wears out; E repairs it |
+| `Hazards/` | `USSEventManagerComponent` | Fires weighted-random events at random intervals (lives on the GameState) |
+| `Hazards/` | `USSStationEvent` | Base class for one unit of chaos — subclass in C++ or BP, add to the manager's list |
+| `Hazards/` | `SSBuiltinStationEvents` | Power surge, timed oxygen leak, generator malfunction |
 
 ### Controls
 
@@ -40,6 +43,18 @@ repairs 20 health, and a broken generator only restarts above 30 health.
 While powered, life support regenerates oxygen faster than a 4-person crew
 breathes; unpowered, oxygen only drains. Oxygen at zero = station lost
 (`OnStationLost`). All rates are `UPROPERTY(EditAnywhere)` — tune in editor.
+
+### Random events (early M4)
+
+After a 60s grace period, the event manager on the GameState fires one random
+event every 45–120s (uniform random, both bounds tunable), picked by per-class
+`Weight`. Built-ins: **Power surge** (-30 power), **Oxygen leak** (+2/s drain
+for 20s), **Generator malfunction** (-40 health on a random generator). All
+announced crew-wide via the replicated `OnEventAnnounced` delegate — bind the
+HUD to it. New events: subclass `SSStationEvent` (BP or C++), implement
+`OnStarted`/`OnEnded`, add it to `EventClasses`. For quick testing, drop
+`MinEventInterval`/`MaxEventInterval` and `InitialGracePeriod`, or call
+`TriggerEventNow` from a debug key.
 
 ## One-time editor setup (required)
 

@@ -39,7 +39,18 @@ void USSStationSystemComponent::TickDegrade()
 		return; // broken machines don't wear further; they wait for a hero
 	}
 
-	Health = FMath::Clamp(Health - DegradePerSecond * DegradeTickInterval, 0.f, MaxHealth);
+	ApplyDamage(DegradePerSecond * DegradeTickInterval);
+}
+
+void USSStationSystemComponent::ApplyDamage(float Amount)
+{
+	AActor* Owner = GetOwner();
+	if (Owner == nullptr || !Owner->HasAuthority() || Amount <= 0.f)
+	{
+		return;
+	}
+
+	Health = FMath::Clamp(Health - Amount, 0.f, MaxHealth);
 	OnRep_Health();
 
 	if (Health <= 0.f)

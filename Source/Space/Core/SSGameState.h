@@ -6,6 +6,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "SSGameState.generated.h"
 
+class USSEventManagerComponent;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnResourceChanged, float, NewValue, float, MaxValue);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnStationLost);
 
@@ -27,6 +29,8 @@ class SPACE_API ASSGameState : public AGameStateBase
 	GENERATED_BODY()
 
 public:
+	ASSGameState();
+
 	UPROPERTY(EditDefaultsOnly, Category = "Resources")
 	float MaxPower = 100.f;
 
@@ -62,6 +66,20 @@ public:
 	/** Server-side. Generators (and future sources) feed the shared pool. */
 	void AddPower(float Amount);
 
+	/** Server-side. Hazards/events knock power out of the shared pool. */
+	void DrainPower(float Amount);
+
+	/** Server-side. Hazards/events vent oxygen directly. */
+	void DrainOxygen(float Amount);
+
+	/** Server-side. Timed hazards register extra oxygen loss per second… */
+	void AddExtraOxygenDrain(float PerSecond);
+
+	/** …and unregister it when they end. */
+	void RemoveExtraOxygenDrain(float PerSecond);
+
+	USSEventManagerComponent* GetEventManager() const { return EventManager; }
+
 	UFUNCTION(BlueprintPure, Category = "Resources")
 	float GetPower() const { return Power; }
 
@@ -88,6 +106,12 @@ protected:
 
 	UPROPERTY(ReplicatedUsing = OnRep_StationLost)
 	bool bStationLost = false;
+
+	/** Sum of active leak effects; server-only, applied in TickResources. */
+	float ExtraOxygenDrainPerSecond = 0.f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Events", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<USSEventManagerComponent> EventManager;
 
 	UFUNCTION()
 	void OnRep_Power();

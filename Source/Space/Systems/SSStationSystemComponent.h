@@ -57,6 +57,9 @@ public:
 	/** Server-side. Restore health; may bring a broken system back online. */
 	void Repair(float Amount);
 
+	/** Server-side. Wear or hazard damage; at zero health the system breaks. */
+	void ApplyDamage(float Amount);
+
 protected:
 	virtual void BeginPlay() override;
 

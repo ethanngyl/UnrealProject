@@ -1,10 +1,16 @@
 // SpaceStationCoop
 
 #include "Core/SSGameState.h"
+#include "Hazards/SSEventManagerComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerState.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
+
+ASSGameState::ASSGameState()
+{
+	EventManager = CreateDefaultSubobject<USSEventManagerComponent>(TEXT("EventManager"));
+}
 
 void ASSGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -40,6 +46,44 @@ void ASSGameState::AddPower(float Amount)
 	OnRep_Power();
 }
 
+void ASSGameState::DrainPower(float Amount)
+{
+	if (!HasAuthority() || Amount <= 0.f)
+	{
+		return;
+	}
+
+	Power = FMath::Clamp(Power - Amount, 0.f, MaxPower);
+	OnRep_Power();
+}
+
+void ASSGameState::DrainOxygen(float Amount)
+{
+	if (!HasAuthority() || Amount <= 0.f)
+	{
+		return;
+	}
+
+	Oxygen = FMath::Clamp(Oxygen - Amount, 0.f, MaxOxygen);
+	OnRep_Oxygen();
+}
+
+void ASSGameState::AddExtraOxygenDrain(float PerSecond)
+{
+	if (HasAuthority() && PerSecond > 0.f)
+	{
+		ExtraOxygenDrainPerSecond += PerSecond;
+	}
+}
+
+void ASSGameState::RemoveExtraOxygenDrain(float PerSecond)
+{
+	if (HasAuthority() && PerSecond > 0.f)
+	{
+		ExtraOxygenDrainPerSecond = FMath::Max(0.f, ExtraOxygenDrainPerSecond - PerSecond);
+	}
+}
+
 void ASSGameState::TickResources()
 {
 	if (bStationLost)
@@ -52,7 +96,7 @@ void ASSGameState::TickResources()
 	Power = FMath::Clamp(Power - BasePowerDrainPerSecond * DeltaSeconds, 0.f, MaxPower);
 	OnRep_Power();
 
-	float OxygenDelta = -OxygenDrainPerCrewPerSecond * PlayerArray.Num() * DeltaSeconds;
+	float OxygenDelta = -(OxygenDrainPerCrewPerSecond * PlayerArray.Num() + ExtraOxygenDrainPerSecond) * DeltaSeconds;
 	if (HasPower())
 	{
 		OxygenDelta += OxygenRegenPerSecond * DeltaSeconds;
