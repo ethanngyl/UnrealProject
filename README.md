@@ -14,6 +14,7 @@ C++ (simulation & state, server-authoritative, in `Source/Space/`):
 |---|---|---|
 | `Core/` | `ASSGameMode` | Installs the SS game state; inherits template pawn wiring |
 | `Core/` | `ASSGameState` | The one shared station: replicated power + oxygen pools, loss condition |
+| `Core/` | `ASSGreyBoxRoom` | Self-building grey-box room (floor/walls/ceiling/lights) for empty levels |
 | `Player/` | `ASSCharacter` | Crew member: interaction trace, validated Server RPCs, input |
 | `Interaction/` | `ISSInteractable` | Interface for anything you can press E on |
 | `Interaction/` | `ASSItem` | Physics prop that can be picked up / carried / dropped |
