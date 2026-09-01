@@ -4,7 +4,9 @@
 #include "Player/SSCharacter.h"
 #include "Interaction/SSInventoryComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
 
 ASSItem::ASSItem()
 {
@@ -17,6 +19,15 @@ ASSItem::ASSItem()
 	Mesh->SetSimulatePhysics(true);
 	Mesh->SetCollisionProfileName(TEXT("PhysicsActor"));
 	RootComponent = Mesh;
+
+	// Grey-box default so the class is usable with zero content setup;
+	// Blueprint subclasses override with real meshes later
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultCube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (DefaultCube.Succeeded())
+	{
+		Mesh->SetStaticMesh(DefaultCube.Object);
+		Mesh->SetRelativeScale3D(FVector(0.3f));
+	}
 
 	DisplayName = NSLOCTEXT("SS", "DefaultItemName", "Suspicious Cargo");
 }

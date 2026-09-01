@@ -57,6 +57,14 @@ HUD to it. New events: subclass `SSStationEvent` (BP or C++), implement
 `MinEventInterval`/`MaxEventInterval` and `InitialGracePeriod`, or call
 `TriggerEventNow` from a debug key.
 
+## Building the grey-box map (scripted)
+
+`Scripts/build_greybox_map.py` creates and saves `GreyBoxMap` (room, four
+PlayerStarts, generator, five items) in one go: in the editor, **Tools →
+Execute Python Script…** and pick the file. Items and the generator have
+grey-box default meshes in C++, so no Blueprints are required to play.
+The script refuses to overwrite an existing GreyBoxMap.
+
 ## One-time editor setup (required)
 
 The C++ classes are wired to the template's Blueprints. In the editor:

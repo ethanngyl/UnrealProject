@@ -4,8 +4,10 @@
 #include "Systems/SSStationSystemComponent.h"
 #include "Core/SSGameState.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "UObject/ConstructorHelpers.h"
 
 ASSGenerator::ASSGenerator()
 {
@@ -15,6 +17,14 @@ ASSGenerator::ASSGenerator()
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	Mesh->SetCollisionProfileName(TEXT("BlockAll"));
 	RootComponent = Mesh;
+
+	// Grey-box default so the class is usable with zero content setup
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> DefaultCylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (DefaultCylinder.Succeeded())
+	{
+		Mesh->SetStaticMesh(DefaultCylinder.Object);
+		Mesh->SetRelativeScale3D(FVector(1.5f, 1.5f, 2.f));
+	}
 
 	System = CreateDefaultSubobject<USSStationSystemComponent>(TEXT("System"));
 }
